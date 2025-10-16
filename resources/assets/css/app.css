@@ -1,0 +1,284 @@
+/* Laravel Admin Theme - Main Styles */
+
+:root {
+    --primary-color: #405189;
+    --secondary-color: #6c757d;
+    --success-color: #0ab39c;
+    --danger-color: #f06548;
+    --warning-color: #f7b84b;
+    --info-color: #299cdb;
+    --sidebar-bg: #f3f3f9;
+    --sidebar-dark-bg: #212529;
+}
+
+/* Layout */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f3f3f9;
+}
+
+#layout-wrapper {
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.app-menu {
+    width: 260px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1001;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.navbar-brand-box {
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.navbar-nav .nav-item {
+    margin: 0;
+}
+
+.navbar-nav .nav-link {
+    padding: 12px 20px;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+}
+
+.navbar-nav .nav-link:hover {
+    background-color: rgba(64, 81, 137, 0.1);
+    color: var(--primary-color);
+}
+
+.navbar-nav .nav-link.active {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.menu-title {
+    padding: 15px 20px 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #878a99;
+    letter-spacing: 0.5px;
+}
+
+/* Main Content */
+.main-content {
+    margin-left: 260px;
+    padding: 0;
+    transition: all 0.2s;
+}
+
+.page-content {
+    padding: 24px;
+    min-height: calc(100vh - 70px);
+}
+
+/* Topbar */
+#page-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 0;
+}
+
+.navbar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 24px;
+}
+
+/* Cards */
+.card {
+    border: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+    margin-bottom: 24px;
+    border-radius: 8px;
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 16px 24px;
+}
+
+.card-body {
+    padding: 24px;
+}
+
+/* Tables */
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: #495057;
+    padding: 12px;
+}
+
+.table tbody td {
+    padding: 12px;
+    vertical-align: middle;
+}
+
+/* Forms */
+.form-label {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #495057;
+}
+
+.form-control,
+.form-select {
+    border-radius: 4px;
+    border: 1px solid #ced4da;
+    padding: 8px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(64, 81, 137, 0.25);
+}
+
+/* Buttons */
+.btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: #364574;
+    border-color: #364574;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: "/";
+}
+
+/* Page Title */
+.page-title-box {
+    padding-bottom: 24px;
+}
+
+.page-title-box h4 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 4px;
+    border: none;
+}
+
+/* Badges */
+.badge {
+    padding: 4px 8px;
+    font-weight: 500;
+    font-size: 11px;
+    border-radius: 4px;
+}
+
+/* Language Tabs */
+.language-tabs-wrapper .nav-tabs {
+    border-bottom: 2px solid #dee2e6;
+}
+
+.language-tabs-wrapper .nav-tabs .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #6c757d;
+    padding: 10px 16px;
+}
+
+.language-tabs-wrapper .nav-tabs .nav-link.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    background-color: transparent;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .app-menu {
+        transform: translateX(-260px);
+        transition: transform 0.3s;
+    }
+
+    body.sidebar-enable .app-menu,
+    body.vertical-sidebar-enable .app-menu {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .vertical-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+    }
+
+    body.vertical-sidebar-enable .vertical-overlay {
+        display: block;
+    }
+}
+
+/* Utilities */
+.text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.avatar-sm {
+    width: 48px;
+    height: 48px;
+}
+
+.avatar-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+}

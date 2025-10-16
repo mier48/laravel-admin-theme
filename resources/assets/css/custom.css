@@ -1,0 +1,76 @@
+/* Custom Styles - Add your custom CSS here */
+
+/* CKEditor styling */
+.ck-editor__editable {
+    min-height: 300px;
+}
+
+/* File upload preview */
+.file-preview {
+    margin-top: 10px;
+}
+
+.file-preview img {
+    max-width: 200px;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+}
+
+/* Loading spinner */
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.15em;
+}
+
+/* Stats card animation */
+.card-animate {
+    animation: fadeInUp 0.5s;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hover effects */
+.card:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s;
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+}
+
+/* Custom scrollbar */
+#scrollbar {
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+}
+
+#scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+#scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#scrollbar::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+#scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

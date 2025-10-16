@@ -1,0 +1,59 @@
+{
+    "name": "mier48/laravel-admin-theme",
+    "description": "Modern and professional admin panel package for Laravel with multilingual support and configurable resources",
+    "type": "library",
+    "keywords": [
+        "laravel",
+        "admin",
+        "backoffice",
+        "cms",
+        "crud",
+        "multilingual",
+        "panel"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "mier48",
+            "email": "contact@mier48.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1|^8.2|^8.3",
+        "laravel/framework": "^10.0|^11.0",
+        "intervention/image": "^3.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0",
+        "phpunit/phpunit": "^10.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Mier48\\LaravelAdminTheme\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Mier48\\LaravelAdminTheme\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Mier48\\LaravelAdminTheme\\LaravelAdminThemeServiceProvider"
+            ],
+            "aliases": {
+                "AdminTheme": "Mier48\\LaravelAdminTheme\\Facades\\AdminTheme"
+            }
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit",
+        "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
