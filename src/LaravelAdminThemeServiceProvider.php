@@ -50,12 +50,13 @@ class LaravelAdminThemeServiceProvider extends ServiceProvider
         // Registrar directivas Blade personalizadas
         $this->registerBladeDirectives();
 
-        // Registrar comandos
+        // Register Artisan commands
         if ($this->app->runningInConsole()) {
             $this->commands([
-                Console\InstallCommand::class,
-                Console\MakeResourceCommand::class,
-                Console\MakeModelCommand::class,
+                \Mier48\LaravelAdminTheme\Console\InstallCommand::class,
+                \Mier48\LaravelAdminTheme\Console\MakeResourceCommand::class,
+                \Mier48\LaravelAdminTheme\Console\MakeModelCommand::class,
+                \Mier48\LaravelAdminTheme\Console\MakeAdminUserCommand::class,
             ]);
         }
     }

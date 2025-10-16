@@ -74,21 +74,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Recursos del Panel de Administración
+    | Resources Configuration
     |--------------------------------------------------------------------------
     |
-    | Define los modelos y recursos que serán gestionados en el panel.
-    | Cada recurso se convierte automáticamente en secciones del menú.
+    | Define your resources here. Each resource will automatically generate
+    | CRUD routes, views, and menu items.
+    |
+    | Options:
+    | - 'creatable' => false: Only allow editing existing records (no create button)
+    | - 'has_content_blocks' => true: Enable content blocks for this resource
+    | - 'content_block_sections' => []: Define available sections for content blocks
     |
     */
 
     'resources' => [
-        // Ejemplo de configuración de recurso
+        // Example configuration:
         // 'pages' => [
         //     'model' => \App\Models\Page::class,
         //     'icon' => 'bi-file-text',
         //     'label' => 'Páginas',
         //     'singular' => 'Página',
+        //     'creatable' => false, // Only edit, no create
+        //     'has_content_blocks' => true,
+        //     'content_block_sections' => [
+        //         'hero' => 'Banner Principal',
+        //         'content' => 'Contenido',
+        //         'features' => 'Características',
+        //     ],
         //     'translatable' => ['title', 'content', 'meta_title', 'meta_description'],
         //     'fields' => [
         //         'title' => ['type' => 'text', 'required' => true],
@@ -225,6 +237,65 @@ return [
          * Mostrar preview de Google
          */
         'show_preview' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Content Blocks Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configure the content blocks system for pages
+    |
+    */
+
+    'content_blocks' => [
+        'enabled' => true,
+        'table' => 'content_blocks',
+        'model' => \Mier48\LaravelAdminTheme\Models\ContentBlock::class,
+        
+        // Available block types
+        'types' => [
+            'text' => 'Text',
+            'textarea' => 'Text Area',
+            'wysiwyg' => 'WYSIWYG Editor',
+            'image' => 'Image',
+            'html' => 'HTML',
+            'video' => 'Video URL',
+        ],
+        
+        // Image processing
+        'image' => [
+            'disk' => 'public',
+            'path' => 'content-blocks',
+            'thumbnail_path' => 'content-blocks/thumbnails',
+            'max_size' => 5120, // KB
+            'max_width' => 1920,
+            'max_height' => 1080,
+            'thumbnail_width' => 300,
+            'thumbnail_height' => 300,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fixed Pages Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Define fixed pages that can only be edited, not created or deleted
+    |
+    */
+
+    'fixed_pages' => [
+        // Example:
+        // 'home' => [
+        //     'title' => 'Página de Inicio',
+        //     'slug' => 'home',
+        //     'sections' => [
+        //         'hero' => 'Banner Principal',
+        //         'intro' => 'Introducción',
+        //         'features' => 'Características',
+        //     ],
+        // ],
     ],
 
     /*

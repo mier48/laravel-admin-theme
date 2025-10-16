@@ -24,6 +24,12 @@ Modern and professional backoffice module for Laravel with multilingual support 
 
 🔍 **SEO-friendly**: Integrated meta fields with Google preview.
 
+📑 **Tabbed Editing**: Organize editing into 3 tabs: General Settings, SEO, and Content.
+
+🧩 **Content Blocks**: Configurable content block system per page and section.
+
+🔒 **Fixed Pages**: Configure pages that can only be edited (not created/deleted).
+
 ## Requirements
 
 - PHP 8.1 or higher
@@ -90,6 +96,20 @@ Edit the `config/admin-theme.php` file to configure your languages and resources
 ```
 
 ## Basic Usage
+
+### Create admin user
+
+First, create a user to access the panel:
+
+```bash
+php artisan admin-theme:make-user
+```
+
+Or with options:
+
+```bash
+php artisan admin-theme:make-user --name="Admin" --email="admin@example.com" --password="password123"
+```
 
 ### Create a complete resource
 
@@ -315,6 +335,128 @@ public function store(Request $request)
         ->with('success', 'Record created successfully');
 }
 ```
+
+## Content Blocks
+
+The content blocks system allows you to manage page content through configurable blocks.
+
+### Configure content blocks for a resource
+
+In `config/admin-theme.php`:
+
+```php
+'resources' => [
+    'pages' => [
+        'model' => \App\Models\Page::class,
+        'icon' => 'bi-file-text',
+        'label' => 'Pages',
+        'singular' => 'Page',
+        
+        // Enable content blocks
+        'has_content_blocks' => true,
+        
+        // Define available sections
+        'content_block_sections' => [
+            'hero' => 'Main Banner',
+            'intro' => 'Introduction',
+            'features' => 'Features',
+            'gallery' => 'Gallery',
+        ],
+        
+        'translatable' => ['title', 'meta_title', 'meta_description'],
+        'fields' => [
+            // ... normal fields
+        ],
+    ],
+],
+```
+
+### Create content blocks with seeder
+
+```php
+use Mier48\LaravelAdminTheme\Models\ContentBlock;
+
+ContentBlock::create([
+    'page' => 'home',
+    'section' => 'hero',
+    'identifier' => 'main_title',
+    'type' => 'text',
+    'title' => 'Main Title',
+    'title_en' => 'Main Title',
+    'content' => 'Welcome',
+    'content_en' => 'Welcome',
+    'order' => 1,
+    'active' => true,
+]);
+```
+
+### Use content blocks in frontend
+
+```php
+// In controller
+$contentBlocks = ContentBlock::getByPage('home');
+
+// In view
+@foreach($contentBlocks as $block)
+    <h2>{{ $block->getTranslated('title') }}</h2>
+    <p>{{ $block->getTranslated('content') }}</p>
+@endforeach
+```
+
+### Helpers for content blocks
+
+Create a custom helper (see `examples/example-frontend-helper.php`):
+
+```php
+// Get a specific block
+{{ content_block('home', 'hero', 'main_title') }}
+
+// Get image from a block
+<img src="{{ content_block_image('home', 'hero', 'banner') }}" alt="Banner">
+
+// Get all blocks from a section
+@foreach(content_blocks_section('home', 'features') as $block)
+    <div>{{ $block->getTranslated('content') }}</div>
+@endforeach
+```
+
+## Fixed Pages (Edit Only)
+
+Configure pages that can only be edited, not created or deleted:
+
+```php
+'resources' => [
+    'pages' => [
+        'model' => \App\Models\Page::class,
+        'creatable' => false, // Disable creating new pages
+        'has_content_blocks' => true,
+        // ...
+    ],
+],
+```
+
+This is useful for system pages like:
+- Home page
+- Contact page
+- Terms and conditions
+- Privacy policy
+
+## Tabbed Editing
+
+Edit views are automatically organized into 3 tabs:
+
+1. **General Settings**: Normal resource fields
+2. **SEO**: Meta fields (title, description, keywords) with Google preview
+3. **Content**: Content blocks organized by sections (if enabled)
+
+To use the tabbed view in your resource:
+
+```blade
+{{-- resources/views/admin/pages/edit.blade.php --}}
+@extends('admin-theme::crud.edit-tabs')
+```
+
+The view will automatically detect if the resource has content blocks and display the corresponding tabs.
 
 ## Example migrations
 

@@ -30,6 +30,7 @@ abstract class CrudController extends AdminController
         return view("{$this->viewPath}.index", $this->getViewData([
             'items' => $items,
             'breadcrumb' => $this->getBreadcrumbs(),
+            'creatable' => $this->resourceConfig['creatable'] ?? true,
         ]));
     }
 
@@ -97,12 +98,21 @@ abstract class CrudController extends AdminController
     {
         $item = $this->model::findOrFail($id);
 
-        return view("{$this->viewPath}.edit", $this->getViewData([
+        $viewData = [
             'item' => $item,
             'breadcrumb' => $this->getBreadcrumbs([
                 ['title' => 'Editar', 'url' => null]
             ]),
-        ]));
+        ];
+
+        // Check if resource has content blocks
+        if ($this->hasContentBlocks()) {
+            $viewData['hasContentBlocks'] = true;
+            $viewData['contentBlocks'] = $this->getContentBlocks($item);
+            $viewData['contentBlockSections'] = $this->resourceConfig['content_block_sections'] ?? [];
+        }
+
+        return view("{$this->viewPath}.edit", $this->getViewData($viewData));
     }
 
     /**
@@ -131,6 +141,11 @@ abstract class CrudController extends AdminController
 
         // Actualizar el registro
         $item->update($validated);
+
+        // Update content blocks if resource has them
+        if ($this->hasContentBlocks()) {
+            $this->updateContentBlocks($request, $item);
+        }
 
         return redirect()
             ->route("{$this->routeName}.index")
@@ -376,5 +391,134 @@ abstract class CrudController extends AdminController
                 }
             }
         }
+    }
+
+    /**
+     * Check if resource has content blocks enabled
+     */
+    protected function hasContentBlocks(): bool
+    {
+        return ($this->resourceConfig['has_content_blocks'] ?? false) && admin_config('content_blocks.enabled', true);
+    }
+
+    /**
+     * Get content blocks for an item
+     */
+    protected function getContentBlocks($item)
+    {
+        if (!$this->hasContentBlocks()) {
+            return collect();
+        }
+
+        $contentBlockModel = admin_config('content_blocks.model', \Mier48\LaravelAdminTheme\Models\ContentBlock::class);
+        $pageIdentifier = $item->slug ?? $this->resource;
+
+        return $contentBlockModel::getByPage($pageIdentifier, false);
+    }
+
+    /**
+     * Update content blocks from request
+     */
+    protected function updateContentBlocks(Request $request, $item): void
+    {
+        if (!$this->hasContentBlocks()) {
+            return;
+        }
+
+        $contentBlockModel = admin_config('content_blocks.model', \Mier48\LaravelAdminTheme\Models\ContentBlock::class);
+        $pageIdentifier = $item->slug ?? $this->resource;
+        
+        $blocks = $contentBlockModel::getByPage($pageIdentifier, false);
+        $languages = admin_languages();
+        $defaultLanguage = admin_default_language();
+
+        foreach ($blocks as $block) {
+            $blockId = $block->id;
+            
+            // Update content for each language
+            foreach ($languages as $code => $lang) {
+                $suffix = $code === $defaultLanguage ? '' : '_' . $code;
+                
+                if ($request->has("content_block_{$blockId}_title{$suffix}")) {
+                    $block->{"title{$suffix}"} = $request->input("content_block_{$blockId}_title{$suffix}");
+                }
+                
+                if ($request->has("content_block_{$blockId}_content{$suffix}")) {
+                    $block->{"content{$suffix}"} = $request->input("content_block_{$blockId}_content{$suffix}");
+                }
+            }
+            
+            // Update active status
+            $block->active = $request->has("content_block_{$blockId}_active");
+            
+            // Handle image upload
+            if ($request->hasFile("content_block_{$blockId}_image")) {
+                $block->image = $this->processContentBlockImage($request->file("content_block_{$blockId}_image"), $block);
+            }
+            
+            $block->save();
+        }
+    }
+
+    /**
+     * Process content block image upload
+     */
+    protected function processContentBlockImage($file, $block): string
+    {
+        $config = admin_config('content_blocks.image');
+        $disk = $config['disk'] ?? 'public';
+        $path = $config['path'] ?? 'content-blocks';
+
+        // Delete old image if exists
+        if ($block->image) {
+            Storage::disk($disk)->delete($block->image);
+        }
+        if ($block->thumbnail) {
+            Storage::disk($disk)->delete($block->thumbnail);
+        }
+
+        // Store new image
+        $imagePath = $file->store($path, $disk);
+
+        // Create thumbnail
+        $this->createContentBlockThumbnail($imagePath, $config);
+
+        return $imagePath;
+    }
+
+    /**
+     * Create thumbnail for content block image
+     */
+    protected function createContentBlockThumbnail(string $imagePath, array $config): void
+    {
+        $disk = $config['disk'] ?? 'public';
+        $thumbnailPath = $config['thumbnail_path'] ?? 'content-blocks/thumbnails';
+        $fullPath = Storage::disk($disk)->path($imagePath);
+
+        if (!file_exists($fullPath)) {
+            return;
+        }
+
+        $manager = new \Intervention\Image\ImageManager(
+            new \Intervention\Image\Drivers\Gd\Driver()
+        );
+
+        $image = $manager->read($fullPath);
+        
+        $thumbWidth = $config['thumbnail_width'] ?? 300;
+        $thumbHeight = $config['thumbnail_height'] ?? 300;
+        
+        $image->scaleDown($thumbWidth, $thumbHeight);
+        
+        $filename = basename($imagePath);
+        $thumbnailFullPath = Storage::disk($disk)->path($thumbnailPath . '/thumb_' . $filename);
+        
+        // Create directory if it doesn't exist
+        $dir = dirname($thumbnailFullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        
+        $image->save($thumbnailFullPath, quality: 85);
     }
 }

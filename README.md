@@ -24,6 +24,12 @@ Módulo de backoffice moderno y profesional para Laravel con soporte multiidioma
 
 🔍 **SEO-friendly**: Campos meta integrados con preview de Google.
 
+📑 **Edición con Tabs**: Organiza la edición en 3 pestañas: Configuración General, SEO y Contenido.
+
+🧩 **Content Blocks**: Sistema de bloques de contenido configurable por página y sección.
+
+🔒 **Páginas Fijas**: Configura páginas que solo se pueden editar (no crear/eliminar).
+
 ## Requisitos
 
 - PHP 8.1 o superior
@@ -90,6 +96,20 @@ Edita el archivo `config/admin-theme.php` para configurar tus idiomas y recursos
 ```
 
 ## Uso Básico
+
+### Crear usuario admin
+
+Primero, crea un usuario para acceder al panel:
+
+```bash
+php artisan admin-theme:make-user
+```
+
+O con opciones:
+
+```bash
+php artisan admin-theme:make-user --name="Admin" --email="admin@example.com" --password="password123"
+```
 
 ### Crear un recurso completo
 
@@ -315,6 +335,128 @@ public function store(Request $request)
         ->with('success', 'Registro creado correctamente');
 }
 ```
+
+## Content Blocks
+
+El sistema de content blocks permite gestionar el contenido de las páginas por bloques configurables.
+
+### Configurar content blocks para un recurso
+
+En `config/admin-theme.php`:
+
+```php
+'resources' => [
+    'pages' => [
+        'model' => \App\Models\Page::class,
+        'icon' => 'bi-file-text',
+        'label' => 'Páginas',
+        'singular' => 'Página',
+        
+        // Habilitar content blocks
+        'has_content_blocks' => true,
+        
+        // Definir secciones disponibles
+        'content_block_sections' => [
+            'hero' => 'Banner Principal',
+            'intro' => 'Introducción',
+            'features' => 'Características',
+            'gallery' => 'Galería',
+        ],
+        
+        'translatable' => ['title', 'meta_title', 'meta_description'],
+        'fields' => [
+            // ... campos normales
+        ],
+    ],
+],
+```
+
+### Crear content blocks con seeder
+
+```php
+use Mier48\LaravelAdminTheme\Models\ContentBlock;
+
+ContentBlock::create([
+    'page' => 'home',
+    'section' => 'hero',
+    'identifier' => 'main_title',
+    'type' => 'text',
+    'title' => 'Título Principal',
+    'title_en' => 'Main Title',
+    'content' => 'Bienvenido',
+    'content_en' => 'Welcome',
+    'order' => 1,
+    'active' => true,
+]);
+```
+
+### Usar content blocks en frontend
+
+```php
+// En el controlador
+$contentBlocks = ContentBlock::getByPage('home');
+
+// En la vista
+@foreach($contentBlocks as $block)
+    <h2>{{ $block->getTranslated('title') }}</h2>
+    <p>{{ $block->getTranslated('content') }}</p>
+@endforeach
+```
+
+### Helpers para content blocks
+
+Crea un helper personalizado (ver `examples/example-frontend-helper.php`):
+
+```php
+// Obtener un bloque específico
+{{ content_block('home', 'hero', 'main_title') }}
+
+// Obtener imagen de un bloque
+<img src="{{ content_block_image('home', 'hero', 'banner') }}" alt="Banner">
+
+// Obtener todos los bloques de una sección
+@foreach(content_blocks_section('home', 'features') as $block)
+    <div>{{ $block->getTranslated('content') }}</div>
+@endforeach
+```
+
+## Páginas Fijas (Solo Edición)
+
+Configura páginas que solo se pueden editar, no crear ni eliminar:
+
+```php
+'resources' => [
+    'pages' => [
+        'model' => \App\Models\Page::class,
+        'creatable' => false, // Deshabilita creación de nuevas páginas
+        'has_content_blocks' => true,
+        // ...
+    ],
+],
+```
+
+Esto es útil para páginas del sistema como:
+- Página de inicio
+- Página de contacto
+- Términos y condiciones
+- Política de privacidad
+
+## Edición con Tabs
+
+Las vistas de edición se organizan automáticamente en 3 pestañas:
+
+1. **Configuración General**: Campos normales del recurso
+2. **SEO**: Campos meta (title, description, keywords) con preview de Google
+3. **Contenido**: Content blocks organizados por secciones (si están habilitados)
+
+Para usar la vista con tabs en tu recurso:
+
+```blade
+{{-- resources/views/admin/pages/edit.blade.php --}}
+@extends('admin-theme::crud.edit-tabs')
+```
+
+La vista detectará automáticamente si el recurso tiene content blocks y mostrará las pestañas correspondientes.
 
 ## Migraciones de ejemplo
 
