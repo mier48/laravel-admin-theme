@@ -528,7 +528,7 @@ Las contribuciones son bienvenidas! Por favor, lee la [guía de contribución](C
 
 ## Seguridad
 
-Si descubres algún problema de seguridad, por favor envía un email a contact@mier48.com en lugar de usar el issue tracker.
+Si descubres algún problema de seguridad, por favor envía un email a info@albertomier.com en lugar de usar el issue tracker.
 
 ## Créditos
 
