@@ -528,7 +528,7 @@ Contributions are welcome! Please read the [contribution guide](CONTRIBUTING.md)
 
 ## Security
 
-If you discover any security issues, please email contact@mier48.com instead of using the issue tracker.
+If you discover any security issues, please email info@albertomier.com instead of using the issue tracker.
 
 ## Credits
 
